@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Axiom — Personal AI Assistant</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M16 3 27 9.5v13L16 29 5 22.5v-13L16 3Z" stroke="currentColor" stroke-width="1.8"/><path d="M16 9.5 22 13v6l-6 3.5-6-3.5v-6l6-3.5Z" fill="currentColor" opacity=".85"/></svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name" id="brandName">Axiom</div>
+          <div class="brand-sub">Personal assistant</div>
+        </div>
+        <button class="icon-btn sidebar-close" id="sidebarClose" title="Close sidebar" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <div class="sidebar-tabs" role="tablist">
+        <button class="tab active" data-tab="chats" role="tab" aria-selected="true">Chats</button>
+        <button class="tab" data-tab="tasks" role="tab" aria-selected="false">Tasks <span class="count" id="taskCount">0</span></button>
+        <button class="tab" data-tab="memory" role="tab" aria-selected="false">Memory <span class="count" id="memoryCount">0</span></button>
+        <button class="tab" data-tab="knowledge" role="tab" aria-selected="false">Notes <span class="count" id="docCount">0</span></button>
+      </div>
+
+      <!-- Chats tab -->
+      <div class="tab-pane active" id="pane-chats">
+        <button class="new-chat" id="newChatBtn">
+          <span class="plus">+</span> New conversation
+        </button>
+        <div class="search-wrap">
+          <input type="text" id="chatSearch" placeholder="Search conversations…" autocomplete="off" />
+        </div>
+        <div class="conv-list" id="convList"></div>
+      </div>
+
+      <!-- Tasks tab -->
+      <div class="tab-pane" id="pane-tasks">
+        <form class="inline-add" id="taskForm">
+          <input type="text" id="taskInput" placeholder="Add a task…" autocomplete="off" />
+          <button type="submit" title="Add task">+</button>
+        </form>
+        <div class="mini-note">Tip: say “add task …” or “remind me to …” in chat.</div>
+        <div class="item-list" id="taskList"></div>
+      </div>
+
+      <!-- Memory tab -->
+      <div class="tab-pane" id="pane-memory">
+        <form class="inline-add" id="memoryForm">
+          <input type="text" id="memoryInput" placeholder="Remember something…" autocomplete="off" />
+          <button type="submit" title="Add memory">+</button>
+        </form>
+        <div class="mini-note">Say “remember that …” in chat, and I'll keep it here.</div>
+        <div class="item-list" id="memoryList"></div>
+      </div>
+
+      <!-- Knowledge tab -->
+      <div class="tab-pane" id="pane-knowledge">
+        <form class="doc-form" id="docForm">
+          <input type="text" id="docTitle" placeholder="Note title (e.g. Project brief)" autocomplete="off" />
+          <textarea id="docContent" rows="4" placeholder="Paste notes, docs, or reference text…"></textarea>
+          <div class="doc-form-actions">
+            <button type="submit" class="doc-add">Save note</button>
+            <button type="button" class="doc-upload" id="docUploadBtn">Upload file</button>
+            <input type="file" id="docFile" accept=".txt,.md,.csv,.json,.log,.html,.xml" hidden />
+          </div>
+        </form>
+        <div class="mini-note">I search your notes to answer questions. Try “what did I write about the budget?”</div>
+        <div class="item-list" id="docList"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="footer-btn" id="settingsBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+          Settings
+        </button>
+        <button class="footer-btn" id="themeBtn" title="Toggle theme">
+          <span id="themeIcon">☀</span><span id="themeLabel">Light mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" title="Open menu" aria-label="Open menu">☰</button>
+        <div class="topbar-title" id="convTitle">New conversation</div>
+        <div class="topbar-actions">
+          <span class="model-badge" id="modelBadge" title="Active brain">
+            <span class="dot"></span><span id="modelBadgeText">Demo brain</span>
+          </span>
+          <button class="icon-btn" id="exportBtn" title="Export conversation" aria-label="Export conversation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="chat-scroll" id="chatScroll">
+        <div class="messages" id="messages"></div>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="slash-hint" id="slashHint" hidden></div>
+        <form class="composer" id="chatForm">
+          <button type="button" class="mic-btn" id="micBtn" title="Speak to input (voice)" aria-label="Voice input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg>
+          </button>
+          <textarea id="input" rows="1" placeholder="Ask anything, or type / for commands…" autocomplete="off"></textarea>
+          <button type="submit" class="send-btn" id="sendBtn" title="Send (Enter)" aria-label="Send message">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </form>
+        <div class="composer-foot">
+          <span><kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> newline · <kbd>/</kbd> commands</span>
+          <span id="charNote"></span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="overlay" id="overlay" hidden></div>
+
+  <!-- Settings modal -->
+  <div class="modal" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <h2 id="settingsTitle">Settings</h2>
+      <button class="icon-btn" id="settingsClose" aria-label="Close settings">✕</button>
+    </div>
+    <div class="modal-body">
+      <section class="settings-section">
+        <h3>Identity &amp; tone</h3>
+        <div class="grid-2">
+          <label class="field">
+            <span>Assistant name</span>
+            <input type="text" id="setName" maxlength="30" />
+          </label>
+          <label class="field">
+            <span>Tone</span>
+            <select id="setTone">
+              <option value="concise">Sharp &amp; professional</option>
+              <option value="friendly">Friendly &amp; casual</option>
+              <option value="witty">Playful &amp; witty</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Your name <small>(optional)</small></span>
+          <input type="text" id="setUserName" maxlength="40" placeholder="What should I call you?" />
+        </label>
+        <label class="field">
+          <span>City / timezone label <small>(used for time answers)</small></span>
+          <input type="text" id="setCity" maxlength="60" placeholder="Kumasi" />
+        </label>
+        <label class="field">
+          <span>Custom instructions <small>(system prompt)</small></span>
+          <textarea id="setInstructions" rows="3" placeholder="e.g. Always give me a short bullet list and end with one question."></textarea>
+        </label>
+        <div class="check-group">
+          <label class="check-field"><input type="checkbox" id="setAutoSpeak" /> Read replies aloud automatically</label>
+          <div class="section-help" style="margin: 6px 0 0">Voice features depend on browser support and may use a system or network voice.</div>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Brain / model</h3>
+        <p class="section-help">Start on the built-in Demo brain. Swap to a live model anytime — keys stay in this browser only.</p>
+        <label class="field">
+          <span>Provider</span>
+          <select id="setProvider">
+            <option value="demo">Demo brain (built-in, offline)</option>
+            <option value="openai">OpenAI / OpenAI-compatible API</option>
+            <option value="anthropic">Anthropic Claude API</option>
+            <option value="gemini">Google Gemini API</option>
+            <option value="ollama">Ollama (local server)</option>
+          </select>
+        </label>
+        <div id="liveFields" hidden>
+          <div class="grid-2">
+            <label class="field">
+              <span>Model</span>
+              <input type="text" id="setModel" placeholder="gpt-4o-mini" />
+            </label>
+            <label class="field" id="endpointField">
+              <span>Base URL</span>
+              <input type="text" id="setBaseUrl" placeholder="https://api.openai.com/v1" />
+            </label>
+          </div>
+          <label class="field" id="keyField">
+            <span>API key <small>(stored locally, sent only to your provider)</small></span>
+            <input type="password" id="setApiKey" autocomplete="off" placeholder="sk-…" />
+          </label>
+          <div class="test-row">
+            <button class="btn-secondary" id="testBtn">Test connection</button>
+            <span class="test-result" id="testResult"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Cloud sync · Supabase</h3>
+        <p class="section-help">Optional private backup and restore. Sign in with your own Supabase account; the browser uses only the publishable key and your user session. Provider API keys are not uploaded.</p>
+        <div class="grid-2">
+          <label class="field">
+            <span>Project URL</span>
+            <input type="url" id="setSupabaseUrl" placeholder="https://your-project.supabase.co" />
+          </label>
+          <label class="field">
+            <span>Publishable key</span>
+            <input type="password" id="setSupabaseKey" autocomplete="off" placeholder="sb_publishable_…" />
+          </label>
+        </div>
+        <div class="cloud-status" id="cloudStatus">Not configured</div>
+        <div class="grid-2 cloud-auth-grid">
+          <label class="field">
+            <span>Email</span>
+            <input type="email" id="cloudEmail" autocomplete="email" placeholder="you@example.com" />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input type="password" id="cloudPassword" autocomplete="current-password" placeholder="At least 6 characters" />
+          </label>
+        </div>
+        <div class="btn-row cloud-actions">
+          <button class="btn-secondary" id="cloudSignUp">Create account</button>
+          <button class="btn-secondary" id="cloudSignIn">Sign in</button>
+          <button class="btn-secondary" id="cloudSignOut" hidden>Sign out</button>
+        </div>
+        <div class="btn-row cloud-actions">
+          <button class="btn-secondary" id="cloudPush">Back up to cloud</button>
+          <button class="btn-secondary" id="cloudPull">Restore from cloud</button>
+          <button class="btn-primary" id="cloudSync">Sync now</button>
+        </div>
+        <div class="test-result cloud-result" id="cloudResult"></div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Data</h3>
+        <p class="section-help">Everything is saved in your browser's local storage. Cloud data is uploaded only when you explicitly back up or sync.</p>
+        <div class="btn-row">
+          <button class="btn-secondary" id="exportAllBtn">Export all data</button>
+          <button class="btn-secondary" id="importBtn">Import data</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden />
+          <button class="btn-danger" id="resetBtn">Reset everything</button>
+        </div>
+      </section>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-primary" id="settingsSave">Save changes</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="brain.js"></script>
+  <script src="cloud.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

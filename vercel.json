@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "echo 'Static app: no dependencies'",
+  "buildCommand": "echo 'Static app: no build required'",
+  "outputDirectory": "."
+}
